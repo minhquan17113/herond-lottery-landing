@@ -51,8 +51,9 @@ export function Footer() {
         {/* Privacy Policy opens in-page (single-page site) rather than a new site. */}
         <PrivacyPolicyModal />
       </div>
-      {/* Apple non-involvement statement — required (Guideline 5.3.2). */}
-      <p className="relative z-10 w-full px-2 pt-1 text-center text-[11px] leading-relaxed text-white/40 sm:text-left">
+      {/* Apple non-involvement statement — required (Guideline 5.3.2).
+          Centered on all sizes and pinned as the footer's last row. */}
+      <p className="relative z-10 mt-auto w-full px-2 pt-1 text-center text-[11px] leading-relaxed text-white/40">
         This contest is sponsored by Herond. This contest is not sponsored,
         endorsed, or administered by Apple. Apple is not affiliated with this
         contest in any way and is not responsible for the contest, its prizes,
