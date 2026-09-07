@@ -52,14 +52,18 @@ export function Winners() {
   const [canScrollNext, setCanScrollNext] = useState(false);
   const isIos = useOs() === "iOS";
 
-  // Prize names must stay accurate (sweepstakes law), so platform names are
-  // never masked — only crypto-rail detail (e.g. "(ETH on Base)") is
-  // simplified on iOS, where it draws App Store review scrutiny. The full
-  // rail detail lives in the Official Rules. Applied per draw title at render
-  // time so live sheet labels survive verbatim everywhere else.
+  // iOS visitors get Apple-platforms-only copy: Android store names render
+  // neutrally ("Google Play Gift Card" -> "Gift Card") and crypto-rail detail
+  // (e.g. "(ETH on Base)") collapses to the dollar amount. Everywhere else
+  // the exact sheet label (and the legal names in the Official Rules) apply.
+  // Applied per draw title at render time.
   const normalizeDrawTitle = (title: string) => {
     let t = title.replace(/\s*[—–]\s*/g, ": ");
-    if (isIos) t = t.replace(/\s*\((ETH|USDT|USDC)[^)]*\)/gi, "");
+    if (isIos)
+      t = t
+        .replace(/Google Play Gift Card/g, "Gift Card")
+        .replace(/Google Play/g, "Gift Card")
+        .replace(/\s*\((ETH|USDT|USDC)[^)]*\)/gi, "");
     return t;
   };
 

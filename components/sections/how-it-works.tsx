@@ -40,7 +40,7 @@ export function HowItWorks() {
       ? {
           ...s,
           body: os === "iOS"
-            ? "Get Herond Browser on your iPhone. Under a minute."
+            ? "Get Herond Browser on your iPhone or Mac. Under a minute."
             : "Get Herond Browser on iOS, Android, or desktop. Under a minute.",
         }
       : s

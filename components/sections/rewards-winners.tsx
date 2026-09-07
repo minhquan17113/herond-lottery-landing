@@ -11,12 +11,16 @@ import { useOs } from "@/lib/platform";
 export function RewardsWinners() {
   const isIos = useOs() === "iOS";
 
-  // Sweepstakes prizes must be described accurately, so platform prize names
-  // ("Google Play", "Starbucks") are never masked. Only the crypto-rail detail
-  // ("ETH on Base") is simplified to a plain dollar amount on iOS, where
-  // crypto references draw App Store review (Guideline 3.1.5) scrutiny — the
-  // full rail detail stays in the Official Rules for everyone.
-  const iosPrize = (p: string) => p.replace(/\s*\(ETH on Base\)/g, "");
+  // iOS visitors get Apple-platforms-only copy: no Windows/Android store
+  // names ("Google Play" renders as a plain "Gift Card") and no crypto-rail
+  // detail ("ETH on Base" collapses to the dollar amount). Android and
+  // desktop visitors keep the full cross-platform prize list. The exact legal
+  // prize names live in the Official Rules for everyone.
+  const iosPrize = (p: string) =>
+    p
+      .replace(/\s*\(ETH on Base\)/g, "")
+      .replace(/Google Play Gift Card/g, "Gift Card")
+      .replace(/Google Play/g, "Gift Card");
   const WEEKLY_PRIZES_RAW = [
     "$20 (ETH on Base)",
     "$10 (ETH on Base)",
