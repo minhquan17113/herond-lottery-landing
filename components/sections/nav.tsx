@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CtaGlyph } from "@/components/icons";
+import { PrivacyPolicyModal } from "@/components/privacy-policy";
 import { useSmartCta } from "@/lib/download-link";
 
 const NAV_LINKS = [
@@ -12,6 +13,10 @@ const NAV_LINKS = [
   { href: "#faq", label: "FAQ" },
   { href: "#official-rules", label: "Official Rules" },
 ];
+
+/** Shared pill styling for every top-nav entry (anchors, external, modal). */
+const NAV_PILL =
+  "rounded-full px-3.5 py-1.5 text-[13px] font-medium text-muted-foreground no-underline transition-colors hover:bg-white/[0.02] hover:text-foreground";
 
 export function Nav() {
   const cta = useSmartCta();
@@ -40,14 +45,20 @@ export function Nav() {
       <div className="flex flex-none items-center gap-1">
         <div className="hidden items-center gap-0.5 sm:flex">
           {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="rounded-full px-3.5 py-1.5 text-[13px] font-medium text-muted-foreground no-underline transition-colors hover:bg-white/[0.02] hover:text-foreground"
-            >
+            <Link key={link.href} href={link.href} className={NAV_PILL}>
               {link.label}
             </Link>
           ))}
+          {/* Legal lives in the top nav (not the footer): Terms is an
+              external page, Privacy opens the in-page modal. */}
+          <Link
+            href="https://herond.org/terms-of-use"
+            target="_blank"
+            className={NAV_PILL}
+          >
+            Terms
+          </Link>
+          <PrivacyPolicyModal triggerClassName={NAV_PILL} />
         </div>
         <Link
           href={cta.href}

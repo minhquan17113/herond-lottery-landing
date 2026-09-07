@@ -56,10 +56,20 @@ const SECTIONS: { title: string; paras: string[] }[] = [
   },
 ];
 
-export function PrivacyPolicyModal() {
+export function PrivacyPolicyModal({
+  triggerClassName,
+}: {
+  /** Override the trigger styling (defaults to footer-link styling). */
+  triggerClassName?: string;
+}) {
   return (
     <Dialog>
-      <DialogTrigger className="whitespace-nowrap text-white/30 no-underline transition-colors hover:text-muted-foreground">
+      <DialogTrigger
+        className={
+          triggerClassName ??
+          "whitespace-nowrap text-white/30 no-underline transition-colors hover:text-muted-foreground"
+        }
+      >
         Privacy Policy
       </DialogTrigger>
       <DialogPortal>

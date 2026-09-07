@@ -1,12 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FooterAurora } from "@/components/footer-aurora";
-import { PrivacyPolicyModal } from "@/components/privacy-policy";
 
 const LINKS = [
   { href: "https://herond.org", label: "herond.org" },
-  { href: "#official-rules", label: "Official Rules" },
-  { href: "https://herond.org/terms-of-use", label: "Terms" },
   { href: "https://discord.gg/YgZ6vfWrK5", label: "Discord" },
   { href: "https://t.me/herond_browser", label: "Telegram" },
 ];
@@ -34,9 +31,9 @@ export function Footer() {
         />
         <span>© 2026 Herond Browser</span>
       </div>
-      {/* Fixed 2×3 grid on phones so the six links fold into two tidy
-          centered rows instead of stranding one link on its own line;
-          back to an inline row on sm+. */}
+      {/* Three links, one centered row on phones; back to an inline row
+          on sm+. Legal (Terms / Privacy / Official Rules) lives in the
+          top nav, not here. */}
       <div className="relative z-10 grid w-full max-w-[340px] grid-cols-3 justify-items-center gap-x-4 gap-y-2.5 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:items-center sm:justify-end sm:gap-x-5">
         {LINKS.map((link) => (
           <Link
@@ -48,8 +45,6 @@ export function Footer() {
             {link.label}
           </Link>
         ))}
-        {/* Privacy Policy opens in-page (single-page site) rather than a new site. */}
-        <PrivacyPolicyModal />
       </div>
       {/* Apple non-involvement statement — required (Guideline 5.3.2).
           Centered on all sizes and pinned as the footer's last row. */}
