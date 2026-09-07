@@ -6,8 +6,39 @@ import { CountUp } from "@/components/count-up";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { PointIcon } from "@/components/icons";
 import { GradientText } from "@/components/gradient-text";
+import { useOs } from "@/lib/platform";
 
 export function RewardsWinners() {
+  const isIos = useOs() === "iOS";
+
+  // App Store review (Guidelines 2.3.10, 3.1.5) flags third-party platform
+  // references ("Google Play") and crypto-rail detail ("ETH on Base") for iOS
+  // users, so render plain dollar amounts on iOS. Android and desktop visitors
+  // keep the full cross-platform prize list.
+  const iosPrize = (p: string) =>
+    p
+      .replace(/\s*\(ETH on Base\)/g, "")
+      .replace(/Google Play Gift Card/g, "Gift Card")
+      .replace(/Google Play/g, "Gift Card");
+  const WEEKLY_PRIZES_RAW = [
+    "$20 (ETH on Base)",
+    "$10 (ETH on Base)",
+    "$5 (ETH on Base)",
+    "Google Play $10",
+    "Starbucks $5",
+  ];
+  const GRAND_PRIZES_RAW = [
+    "$1,500 (ETH on Base)",
+    "$400 (ETH on Base)",
+    "$200 (ETH on Base)",
+    "$10 (ETH on Base)",
+    "Google Play $10",
+    "$5 (ETH on Base)",
+    "Starbucks $5",
+  ];
+  const WEEKLY_PRIZES = isIos ? WEEKLY_PRIZES_RAW.map(iosPrize) : WEEKLY_PRIZES_RAW;
+  const GRAND_PRIZES = isIos ? GRAND_PRIZES_RAW.map(iosPrize) : GRAND_PRIZES_RAW;
+
   return (
     <section id="rewards" className="py-[clamp(72px,10vw,128px)]">
       <div className="mx-auto w-full min-w-0 max-w-[1080px] px-6">
@@ -34,13 +65,7 @@ export function RewardsWinners() {
               amountValue={400}
               winners="30"
               note="Each weekly draw uses only that week's tickets."
-              prizes={[
-                "$20 (ETH on Base)",
-                "$10 (ETH on Base)",
-                "$5 (ETH on Base)",
-                "Google Play $10",
-                "Starbucks $5",
-              ]}
+              prizes={WEEKLY_PRIZES}
             />
           </Reveal>
           <Reveal delay={0.12}>
@@ -52,15 +77,7 @@ export function RewardsWinners() {
               amountValue={8000}
               winners="500+"
               note="Every ticket you've earned all season counts, plus any bonus tickets."
-              prizes={[
-                "$1,500 (ETH on Base)",
-                "$400 (ETH on Base)",
-                "$200 (ETH on Base)",
-                "$10 (ETH on Base)",
-                "Google Play $10",
-                "$5 (ETH on Base)",
-                "Starbucks $5",
-              ]}
+              prizes={GRAND_PRIZES}
               glow
             />
           </Reveal>

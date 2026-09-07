@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: "#how", label: "How it Works" },
   { href: "#rules", label: "Rules" },
   { href: "#faq", label: "FAQ" },
+  { href: "#official-rules", label: "Official Rules" },
 ];
 
 export function Nav() {

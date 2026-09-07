@@ -4,6 +4,9 @@ import { FooterAurora } from "@/components/footer-aurora";
 
 const LINKS = [
   { href: "https://herond.org", label: "herond.org" },
+  { href: "#official-rules", label: "Official Rules" },
+  { href: "https://herond.org/website-privacy-policy", label: "Privacy" },
+  { href: "https://herond.org/terms-of-use", label: "Terms" },
   { href: "https://discord.gg/YgZ6vfWrK5", label: "Discord" },
   { href: "https://t.me/herond_browser", label: "Telegram" },
 ];
@@ -37,6 +40,13 @@ export function Footer() {
           </Link>
         ))}
       </div>
+      {/* Apple non-involvement statement — required (Guideline 5.3.2). */}
+      <p className="relative z-10 w-full px-2 pt-1 text-center text-[11px] leading-relaxed text-white/25 sm:text-left">
+        This contest is sponsored by Herond. This contest is not sponsored,
+        endorsed, or administered by Apple. Apple is not affiliated with this
+        contest in any way and is not responsible for the contest, its prizes,
+        or the distribution of prizes.
+      </p>
     </footer>
   );
 }

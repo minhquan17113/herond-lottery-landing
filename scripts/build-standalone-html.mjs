@@ -18,6 +18,9 @@ import esbuild from "esbuild";
 const rootDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const pkg = JSON.parse(readFileSync(join(rootDir, "package.json"), "utf8"));
 const outFile = join(rootDir, `${pkg.name}.html`);
+// Mirrors the GA4 tag wired into app/layout.tsx — the standalone build bypasses
+// the Next layout entirely, so the snippet has to be inlined here too.
+const GA_MEASUREMENT_ID = "G-Q3ES6VK5SF";
 
 function findBuiltCss() {
   const cssDir = join(rootDir, ".next/static/chunks");
@@ -66,8 +69,15 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Herond Point · Lottery Ticket</title>
 <meta name="description" content="Check in daily, earn tickets, and win a share of the $10,000 Season 1 lottery pool with Herond Point.">
-<link rel="icon" href="app/favicon.ico" sizes="256x256">
 <link rel="icon" href="app/icon.svg" type="image/svg+xml">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${GA_MEASUREMENT_ID}');
+</script>
 <style>${css}</style>
 </head>
 <body class="flex min-h-full flex-col">

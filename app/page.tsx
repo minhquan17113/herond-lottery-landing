@@ -5,6 +5,7 @@ import { Ticker } from "@/components/ticker";
 import { ScrollScenes } from "@/components/scroll-scenes";
 import { HowItWorks } from "@/components/sections/how-it-works";
 import { RulesFaq } from "@/components/sections/rules-faq";
+import { OfficialRules } from "@/components/sections/official-rules";
 import { RewardsWinners } from "@/components/sections/rewards-winners";
 import { Winners } from "@/components/sections/winners";
 import { FinalCta } from "@/components/sections/final-cta";
@@ -27,6 +28,7 @@ export default function Home() {
         <Winners />
         <HowItWorks />
         <RulesFaq />
+        <OfficialRules />
         <FinalCta />
         <StickyMobileCta />
       </main>

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { CtaLink } from "@/components/cta-link";
 import { FooterAurora } from "@/components/footer-aurora";
+import { useOs } from "@/lib/platform";
 
 const STEPS = [
   {
@@ -29,7 +30,22 @@ const STEPS = [
 
 export function HowItWorks() {
   const [active, setActive] = useState(0);
-  const step = STEPS[active];
+  const os = useOs();
+
+  // App Store review (Guideline 2.3.10) flags "Android" as a third-party
+  // platform reference for iOS users, so omit it on iOS. Android and desktop
+  // visitors keep the full cross-platform install copy.
+  const steps = STEPS.map((s) =>
+    s.n === 1
+      ? {
+          ...s,
+          body: os === "iOS"
+            ? "Get Herond Browser on your iPhone. Under a minute."
+            : "Get Herond Browser on iOS, Android, or desktop. Under a minute.",
+        }
+      : s
+  );
+  const step = steps[active];
   const blockRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   // Desktop scrolltelling: as each step block crosses mid-viewport, it takes
@@ -63,7 +79,7 @@ export function HowItWorks() {
         {/* All three step images stay mounted, stacked; the active one fades
             up so switching steps is a crossfade, never a load flash. */}
         <div className="relative z-10 mx-auto aspect-[1200/1142] w-full max-w-[420px]">
-          {STEPS.map((s, i) => (
+          {steps.map((s, i) => (
             <Image
               key={s.image}
               src={s.image}
@@ -95,7 +111,7 @@ export function HowItWorks() {
             headline and one line of copy. */}
         <div className="hidden lg:grid lg:grid-cols-2 lg:gap-16">
           <div>
-            {STEPS.map((s, i) => (
+            {steps.map((s, i) => (
               <div
                 key={s.n}
                 ref={(el) => {
@@ -163,7 +179,7 @@ export function HowItWorks() {
             </p>
 
             <div className="grid grid-cols-1 border-t border-white/[0.06] sm:grid-cols-3">
-              {STEPS.map((s, i) => (
+              {steps.map((s, i) => (
                 <button
                   key={s.n}
                   type="button"

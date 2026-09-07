@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Trophy, Crown, Medal } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { GradientText } from "@/components/gradient-text";
 import { LinePointIcon } from "@/components/icons";
 import { fetchWinners } from "@/lib/winners";
+import { useOs } from "@/lib/platform";
 import {
   WEEKS_META,
   FALLBACK_WEEKS,
@@ -41,15 +42,29 @@ const NAV_ITEMS: { value: Target; label: string }[] = [
   ...WEEKS_META.map((m) => ({ value: m.week, label: `Week ${m.week}` })),
   { value: "final" as const, label: "Grand Draw" },
 ];
-const VISIBLE_COUNT = 3;
 
 export function Winners() {
   const [weeksData, setWeeksData] = useState<WeekEntry[]>(FALLBACK_WEEKS);
   const [finalData, setFinalData] = useState<FinalData>(FALLBACK_FINAL);
   const [active, setActive] = useState<Target>(1);
-  const [navStart, setNavStart] = useState(0);
-  const maxNavStart = NAV_ITEMS.length - VISIBLE_COUNT;
-  const visibleItems = NAV_ITEMS.slice(navStart, navStart + VISIBLE_COUNT);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+  const isIos = useOs() === "iOS";
+
+  // App Store review (Guidelines 2.3.10, 3.1.5) flags "Google Play" references
+  // and crypto-rail detail (e.g. "(ETH on Base)") for iOS users, so render
+  // those prize tiers neutrally on iOS. Android/desktop keep the exact sheet
+  // label. Applied per draw title at render time.
+  const normalizeDrawTitle = (title: string) => {
+    let t = title.replace(/\s*[—–]\s*/g, ": ");
+    if (isIos)
+      t = t
+        .replace(/Google Play Gift Card/g, "Gift Card")
+        .replace(/Google Play/g, "Gift Card")
+        .replace(/\s*\((ETH|USDT|USDC)[^)]*\)/gi, "");
+    return t;
+  };
 
   useEffect(() => {
     fetchWinners(SHEET_URL).then((data) => {
@@ -58,6 +73,44 @@ export function Winners() {
       if (data.final?.drawn) setFinalData(data.final);
     });
   }, []);
+
+  /** Tracks scroll position so the edge arrows only render where there's actually more to see. */
+  const updateScrollEdges = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanScrollPrev(el.scrollLeft > 4);
+    setCanScrollNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    updateScrollEdges();
+    const el = scrollerRef.current;
+    if (!el) return;
+    const onScroll = () => updateScrollEdges();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    const ro = new ResizeObserver(updateScrollEdges);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      ro.disconnect();
+    };
+  }, []);
+
+  const scrollByPage = (dir: 1 | -1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: "smooth" });
+  };
+
+  const selectTarget = (value: Target, button: HTMLButtonElement) => {
+    setActive(value);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    button.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  };
 
   const byWeek = useMemo(() => {
     const map = new Map<number, WeekEntry>();
@@ -70,6 +123,7 @@ export function Winners() {
       const isDrawn = !!(finalData.drawn && finalData.draws.length);
       return {
         title: "Season 1 Grand Draw Winners",
+        dateLabel: "End of Season 1",
         isDrawn,
         draws: isDrawn ? finalData.draws : [],
         badgeText: isDrawn
@@ -89,6 +143,7 @@ export function Winners() {
     const isDrawn = !!(entry && entry.draws.length);
     return {
       title: `Week ${active} Winners`,
+      dateLabel: `Sunday, ${ordinal(meta.day)} ${meta.month} ${meta.year}`,
       isDrawn,
       draws: isDrawn ? entry!.draws : [],
       badgeText: isDrawn
@@ -127,64 +182,61 @@ export function Winners() {
           sub="Every draw is public. Check your ticket against the list below, or watch the Grand Draw pool build all season."
         />
 
-        {/* Mobile: a 3-item window with prev/next arrows (fits without wrapping or scrolling). */}
-        <div className="flex items-center justify-center gap-2 sm:hidden">
+        {/* A single-row scroll strip, never wraps — stays exactly this tall whether
+            there are 4 weeks or 40. Edge arrows appear only when there's more to
+            scroll to in that direction; the active tab centers itself on select. */}
+        <div className="relative flex items-center gap-2">
           <button
             type="button"
-            aria-label="Show earlier weeks"
-            onClick={() => setNavStart((s) => Math.max(0, s - 1))}
-            disabled={navStart === 0}
-            className="flex size-9 flex-none items-center justify-center rounded-full border border-border bg-[#161617] text-white/70 transition-colors hover:border-white/15 hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+            aria-label="Scroll to earlier weeks"
+            onClick={() => scrollByPage(-1)}
+            className={`flex size-9 flex-none items-center justify-center rounded-full border border-border bg-[#161617] text-white/70 transition-opacity hover:border-white/15 hover:text-foreground ${
+              canScrollPrev ? "" : "pointer-events-none opacity-0"
+            }`}
           >
             <ChevronLeft className="size-4" />
           </button>
 
-          <div className="flex min-w-0 justify-center gap-1 rounded-full border border-border bg-[#161617] p-1">
-            {visibleItems.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                onClick={() => setActive(item.value)}
-                aria-pressed={active === item.value}
-                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
-                  active === item.value
-                    ? "bg-[#2c2c2e] font-semibold text-foreground shadow-sm"
-                    : "text-foreground/55 hover:text-foreground"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+          <div className="relative min-w-0 flex-1">
+            <div
+              ref={scrollerRef}
+              className="no-scrollbar flex min-w-0 gap-1.5 overflow-x-auto scroll-smooth rounded-full border border-border bg-[#161617] p-1.5"
+            >
+              {NAV_ITEMS.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={(e) => selectTarget(item.value, e.currentTarget)}
+                  aria-pressed={active === item.value}
+                  className={`flex-none whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
+                    active === item.value
+                      ? "bg-[#2c2c2e] font-semibold text-foreground shadow-sm"
+                      : "text-foreground/55 hover:text-foreground"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            {/* Edge fades hint at overflow even before the arrows are noticed. */}
+            <div
+              className={`pointer-events-none absolute inset-y-0 left-0 w-8 rounded-l-full bg-gradient-to-r from-[#161617] to-transparent transition-opacity ${canScrollPrev ? "opacity-100" : "opacity-0"}`}
+            />
+            <div
+              className={`pointer-events-none absolute inset-y-0 right-0 w-8 rounded-r-full bg-gradient-to-l from-[#161617] to-transparent transition-opacity ${canScrollNext ? "opacity-100" : "opacity-0"}`}
+            />
           </div>
 
           <button
             type="button"
-            aria-label="Show later weeks"
-            onClick={() => setNavStart((s) => Math.min(maxNavStart, s + 1))}
-            disabled={navStart >= maxNavStart}
-            className="flex size-9 flex-none items-center justify-center rounded-full border border-border bg-[#161617] text-white/70 transition-colors hover:border-white/15 hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+            aria-label="Scroll to later weeks"
+            onClick={() => scrollByPage(1)}
+            className={`flex size-9 flex-none items-center justify-center rounded-full border border-border bg-[#161617] text-white/70 transition-opacity hover:border-white/15 hover:text-foreground ${
+              canScrollNext ? "" : "pointer-events-none opacity-0"
+            }`}
           >
             <ChevronRight className="size-4" />
           </button>
-        </div>
-
-        {/* Wider screens: room for the full range at once, no arrows needed. */}
-        <div className="hidden flex-wrap items-center justify-center gap-1.5 rounded-full border border-border bg-[#161617] p-1.5 sm:flex">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              onClick={() => setActive(item.value)}
-              aria-pressed={active === item.value}
-              className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
-                active === item.value
-                  ? "bg-[#2c2c2e] font-semibold text-foreground shadow-sm"
-                  : "text-foreground/55 hover:text-foreground"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
         </div>
 
         <Reveal>
@@ -196,7 +248,10 @@ export function Winners() {
               <div className="flex items-center justify-between border-b border-border px-[22px] py-4">
                 <div className="flex items-center gap-2.5">
                   <Trophy className="size-4 flex-none text-[#ffd60a]" />
-                  <h3 className="text-[15px] font-bold">{panel.title}</h3>
+                  <div>
+                    <h3 className="text-[15px] font-bold leading-tight">{panel.title}</h3>
+                    <p className="text-[11.5px] leading-tight text-white/35">{panel.dateLabel}</p>
+                  </div>
                 </div>
                 <span
                   className="whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold"
@@ -224,7 +279,7 @@ export function Winners() {
                             </span>
                           )}
                           <span className="text-[13px] font-bold text-foreground">
-                            {draw.title.replace(/\s*[—–]\s*/g, ": ")}
+                            {normalizeDrawTitle(draw.title)}
                           </span>
                         </div>
                         <div className="my-0.5 mb-3 text-[11px] text-white/30">{draw.time}</div>

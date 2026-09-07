@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { HEROND_POINT_LINK } from "@/data/season";
+import { detectOs, type Os } from "@/lib/platform";
 
 /** Bump when a new Herond Browser build ships. */
 const VERSION = "2_6_7";
@@ -29,11 +30,25 @@ function isHerondBrowser(): boolean {
 
 /**
  * Opens the Herond Point sidebar from within Herond Browser.
- * TODO(dev): the browser has not wired `window.openHerondPointSidebar` yet —
- * this is a no-op until that API ships.
+ *
+ * The in-app sidebar is driven by the browser's `data-herond-action` hook (and
+ * `window.openHerondPointSidebar`, when wired) and only runs on trusted Herond
+ * origins. On localhost those aren't wired, so the CTA previously did nothing.
+ * To keep local dev meaningful, fall back to opening the Herond Point page on
+ * localhost. Trusted origins are untouched, so the live site still opens the
+ * sidebar exactly as before.
  */
 function openHerondPointSidebar(): void {
   const win = window as Window & { openHerondPointSidebar?: () => void };
+  const host = window.location.hostname;
+  const isLocalhost =
+    host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0" || host === "::1";
+
+  if (isLocalhost) {
+    window.open(HEROND_POINT_LINK, "_blank", "noopener,noreferrer");
+    return;
+  }
+
   win.openHerondPointSidebar?.();
 }
 
@@ -131,7 +146,7 @@ const DOWNLOADS: Record<string, DownloadTarget> = {
   iOS: {
     title: "Download on App Store",
     icon: "appstore",
-    link: "https://apps.apple.com/vn/app/herond-browser/id6462850011",
+    link: "https://apps.apple.com/app/herond-browser/id6462850011",
   },
   Other: { title: "Download Herond", icon: "mobile", link: FALLBACK_LINK },
 };
@@ -140,9 +155,6 @@ function resolveDownload(os: string, arch: string): DownloadTarget {
   const key = os === "Mac" || os === "Windows" ? `${os}-${arch}` : os;
   return DOWNLOADS[key] ?? DOWNLOADS[os] ?? DOWNLOADS.Other;
 }
-
-/** Public download-link resolver — the same endpoint points.herond.org calls for its own button. */
-const MANAGEMENT_API_BASE = "https://management-api.herond.org";
 
 /**
  * Maps detected OS/arch to the backend's platform/arch params, or null for
@@ -155,19 +167,54 @@ function toBackendParams(os: string, arch: string): { platform: string; arch: st
   return null;
 }
 
-/** Fetches the always-latest installer URL from the management API. */
+/** Direct management API endpoint — the same endpoint points.herond.org calls for its own button. */
+const MANAGEMENT_API_BASE = "https://management-api.herond.org";
+
+/**
+ * Resolves the always-latest installer URL.
+ *
+ * Primary path: the same-origin route handler at `/api/downloads/link`, which
+ * proxies to the management API server-side (immune to CORS). Works on any
+ * server (Next start, plugin-nextjs, standalone server).
+ *
+ * Fallback path: a direct browser fetch to the management API. On origins the
+ * API's CORS allow-list permits this returns the live URL (e.g. the production
+ * site, or any static host the API allows); elsewhere the fetch rejects and the
+ * static VERSION-based link stays in place. This keeps no-server deploys — like
+ * the standalone .html opened from file:// — behaving exactly as before.
+ */
 async function fetchLiveDownloadUrl(
   platform: string,
   arch: string,
   signal: AbortSignal
 ): Promise<string | null> {
-  const res = await fetch(
-    `${MANAGEMENT_API_BASE}/api/public/downloads/link?${new URLSearchParams({ platform, arch })}`,
-    { signal }
-  );
-  if (!res.ok) return null;
-  const data = (await res.json()) as { downloadUrl?: string };
-  return data.downloadUrl ?? null;
+  const query = new URLSearchParams({ platform, arch });
+
+  // Primary: same-origin proxy (no CORS).
+  try {
+    const res = await fetch(`/api/downloads/link?${query}`, { signal });
+    if (res.ok) {
+      const data = (await res.json()) as { downloadUrl?: string };
+      if (data.downloadUrl) return data.downloadUrl;
+    }
+  } catch {
+    // Fall through to the direct fetch below.
+  }
+
+  // Fallback: direct management API fetch (CORS-permitting origins only).
+  try {
+    const res = await fetch(`${MANAGEMENT_API_BASE}/api/public/downloads/link?${query}`, {
+      signal,
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { downloadUrl?: string };
+      return data.downloadUrl ?? null;
+    }
+  } catch {
+    // CORS/network blocked — leave the static VERSION-based link in place.
+  }
+
+  return null;
 }
 
 interface NavigatorUAData {
@@ -266,18 +313,7 @@ export function useSmartCta(): SmartCta {
     };
 
     const ua = navigator.userAgent || "";
-    const platform = navigator.platform || "";
-
-    let os = "Other";
-    if (/iPhone|iPad|iPod/i.test(ua) || (platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
-      os = "iOS";
-    } else if (/android/i.test(ua)) {
-      os = "Android";
-    } else if (/Win/i.test(ua)) {
-      os = "Windows";
-    } else if (/Mac/i.test(ua)) {
-      os = "Mac";
-    }
+    let os: Os = detectOs();
 
     // macOS Safari: WebGL renderer instead of userAgentData (Safari doesn't expose it).
     if (os === "Mac" && isSafari()) {

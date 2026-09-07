@@ -7,6 +7,18 @@
       "runtimeArgs": ["run", "dev"],
       "port": 3000,
       "autoPort": true
+    },
+    {
+      "name": "standalone-verify",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4321",
+        "--directory",
+        "/private/tmp/claude-501/-Users-minhquansmac-Claude-scaffold-projects-herond-lottery-landing/b7d9366a-019d-4ce8-9130-5304ab80af35/scratchpad/hp-staging/herond-lottery-landing"
+      ],
+      "port": 4321
     }
   ]
 }

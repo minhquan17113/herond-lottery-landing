@@ -260,6 +260,16 @@ html.intro-ready .hp-word > span {
   background: rgba(255, 255, 255, 0.32);
 }
 
+/* Opt out of the visible scrollbar above for horizontal tab/pill strips, where
+   an arrow affordance + edge fade communicates overflow instead. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /*
  * Page-load intro: hero video panel flies up to viewport center as sole focus,
  * then settles into place (see components/sections/hero.tsx). Everything else
