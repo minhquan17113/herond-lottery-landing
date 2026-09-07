@@ -31,9 +31,9 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
   // "Add to Home Screen" on iOS: standalone display with the right label.
-  // NOTE: no apple-touch-icon.png exists yet, so iOS falls back to a page
-  // screenshot for the icon — add public/apple-touch-icon.png (180×180) to
-  // finish this. TODO(dev): generate it from the Herond mark.
+  icons: {
+    apple: "/apple-touch-icon.png",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
