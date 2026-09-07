@@ -13,11 +13,13 @@ const LINKS = [
 
 export function Footer() {
   return (
-    <footer className="relative flex flex-col items-center gap-4 overflow-hidden border-t border-border px-4 py-7 text-center text-[13px] text-white/30 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-3 sm:px-8 sm:py-[26px] sm:text-left">
+    <footer className="relative flex flex-col items-center gap-4 overflow-hidden border-t border-border px-4 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-7 text-center text-[13px] text-white/30 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-3 sm:px-8 sm:py-[26px] sm:text-left">
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[120px] overflow-hidden">
         <FooterAurora className="absolute inset-0 h-full w-full" />
       </div>
-      <div className="pointer-events-none absolute inset-0 bg-background/55" />
+      {/* Heavier wash than the section auroras: the Apple disclaimer sits on
+          top of this glow and must stay legible on small bright screens. */}
+      <div className="pointer-events-none absolute inset-0 bg-background/70" />
       <div className="relative z-10 flex items-center gap-2.5">
         <Image
           src="/assets/herond-logo.svg"
@@ -28,20 +30,23 @@ export function Footer() {
         />
         <span>© 2026 Herond Browser</span>
       </div>
-      <div className="relative z-10 flex flex-wrap justify-center gap-4.5">
+      {/* Evenly-wrapping link row: balanced x/y gaps so a 6-link set folds
+          into tidy centered rows on narrow phones instead of stranding one
+          link on its own line. */}
+      <div className="relative z-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 sm:justify-end">
         {LINKS.map((link) => (
           <Link
             key={link.href}
             href={link.href}
             target="_blank"
-            className="text-white/30 no-underline hover:text-muted-foreground"
+            className="whitespace-nowrap text-white/30 no-underline hover:text-muted-foreground"
           >
             {link.label}
           </Link>
         ))}
       </div>
       {/* Apple non-involvement statement — required (Guideline 5.3.2). */}
-      <p className="relative z-10 w-full px-2 pt-1 text-center text-[11px] leading-relaxed text-white/25 sm:text-left">
+      <p className="relative z-10 w-full px-2 pt-1 text-center text-[11px] leading-relaxed text-white/40 sm:text-left">
         This contest is sponsored by Herond. This contest is not sponsored,
         endorsed, or administered by Apple. Apple is not affiliated with this
         contest in any way and is not responsible for the contest, its prizes,

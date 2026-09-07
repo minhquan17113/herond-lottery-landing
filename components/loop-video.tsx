@@ -39,18 +39,40 @@ export function LoopVideo({ src, className }: LoopVideoProps) {
       // the request-abort storm this replaced: every play() interrupts the
       // in-flight one, so the video never finishes loading past readyState 0.
       if (document.hidden) return;
+      // Don't pile play() calls onto a clip that's already playing — on
+      // Safari each one aborts the in-flight load and the video stalls.
+      if (!video.paused && video.readyState >= 2) return;
       video.muted = true;
       video.play().catch(() => {
-        // Autoplay can be rejected without a user gesture; the listeners
-        // below retry once one arrives. Never surface a play button instead.
+        // Autoplay can be rejected without a user gesture or before enough
+        // data has loaded (Safari rejects early play() calls instead of
+        // queueing them); the listeners below retry once one arrives. Never
+        // surface a play button instead.
       });
     };
+
+    // If the first play() attempt loses the race with the media load (the
+    // usual Safari stall: rejected while readyState is still 0, then nothing
+    // retries it), resume as soon as the clip actually can play.
+    const onCanPlay = () => tryPlay();
+    video.addEventListener("canplay", onCanPlay);
+
+    // Safari may gate autoplay behind a user gesture (or Low Power Mode) even
+    // for muted inline video — the first tap/scroll anywhere unlocks it.
+    const onFirstGesture = () => tryPlay();
+    window.addEventListener("pointerdown", onFirstGesture);
+    window.addEventListener("touchend", onFirstGesture);
+    window.addEventListener("scroll", onFirstGesture, { passive: true });
 
     tryPlay();
     document.addEventListener("visibilitychange", tryPlay);
     window.addEventListener("pageshow", tryPlay);
 
     return () => {
+      video.removeEventListener("canplay", onCanPlay);
+      window.removeEventListener("pointerdown", onFirstGesture);
+      window.removeEventListener("touchend", onFirstGesture);
+      window.removeEventListener("scroll", onFirstGesture);
       document.removeEventListener("visibilitychange", tryPlay);
       window.removeEventListener("pageshow", tryPlay);
     };
@@ -63,6 +85,7 @@ export function LoopVideo({ src, className }: LoopVideoProps) {
       loop
       muted
       playsInline
+      preload="auto"
       disablePictureInPicture
       disableRemotePlayback
       controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"

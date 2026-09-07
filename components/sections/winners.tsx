@@ -52,17 +52,14 @@ export function Winners() {
   const [canScrollNext, setCanScrollNext] = useState(false);
   const isIos = useOs() === "iOS";
 
-  // App Store review (Guidelines 2.3.10, 3.1.5) flags "Google Play" references
-  // and crypto-rail detail (e.g. "(ETH on Base)") for iOS users, so render
-  // those prize tiers neutrally on iOS. Android/desktop keep the exact sheet
-  // label. Applied per draw title at render time.
+  // Prize names must stay accurate (sweepstakes law), so platform names are
+  // never masked — only crypto-rail detail (e.g. "(ETH on Base)") is
+  // simplified on iOS, where it draws App Store review scrutiny. The full
+  // rail detail lives in the Official Rules. Applied per draw title at render
+  // time so live sheet labels survive verbatim everywhere else.
   const normalizeDrawTitle = (title: string) => {
     let t = title.replace(/\s*[—–]\s*/g, ": ");
-    if (isIos)
-      t = t
-        .replace(/Google Play Gift Card/g, "Gift Card")
-        .replace(/Google Play/g, "Gift Card")
-        .replace(/\s*\((ETH|USDT|USDC)[^)]*\)/gi, "");
+    if (isIos) t = t.replace(/\s*\((ETH|USDT|USDC)[^)]*\)/gi, "");
     return t;
   };
 
