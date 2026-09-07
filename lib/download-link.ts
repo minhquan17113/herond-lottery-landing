@@ -31,25 +31,25 @@ function isHerondBrowser(): boolean {
 /**
  * Opens the Herond Point sidebar from within Herond Browser.
  *
- * The in-app sidebar is driven by the browser's `data-herond-action` hook (and
- * `window.openHerondPointSidebar`, when wired) and only runs on trusted Herond
- * origins. On localhost those aren't wired, so the CTA previously did nothing.
- * To keep local dev meaningful, fall back to opening the Herond Point page on
- * localhost. Trusted origins are untouched, so the live site still opens the
- * sidebar exactly as before.
+ * Preferred path: the browser's native `window.openHerondPointSidebar` hook
+ * (plus the `data-herond-action="open-points-sidebar"` DOM marker the CTA
+ * carries for browser-driven handling). That hook only exists in Herond
+ * Browser builds that wired it, and only fires on origins the browser
+ * trusts — anywhere else the call would silently do nothing.
+ *
+ * Fallback: open the Herond Point page in a new tab, so "Claim your ticket"
+ * always lands somewhere useful (local dev, staging/preview URLs like
+ * netlify.app, or older browser builds without the hook).
  */
 function openHerondPointSidebar(): void {
   const win = window as Window & { openHerondPointSidebar?: () => void };
-  const host = window.location.hostname;
-  const isLocalhost =
-    host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0" || host === "::1";
 
-  if (isLocalhost) {
-    window.open(HEROND_POINT_LINK, "_blank", "noopener,noreferrer");
+  if (typeof win.openHerondPointSidebar === "function") {
+    win.openHerondPointSidebar();
     return;
   }
 
-  win.openHerondPointSidebar?.();
+  window.open(HEROND_POINT_LINK, "_blank", "noopener,noreferrer");
 }
 
 interface CryptoLibGlobal {

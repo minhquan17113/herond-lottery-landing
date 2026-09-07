@@ -37,7 +37,7 @@ Herond Browser is detected via `navigator.herond.isHerond()` — a dedicated API
 
 ### ⚠️ Outstanding: wire the Herond Point sidebar
 
-`window.openHerondPointSidebar()` is not yet implemented by Herond Browser. Until it ships, the "Claim your ticket" click is a no-op — see the `TODO(dev)` in `openHerondPointSidebar()` inside [`lib/download-link.ts`](lib/download-link.ts).
+`window.openHerondPointSidebar()` is not yet implemented by Herond Browser. Until it ships, the "Claim your ticket" click falls back to opening the Herond Point page in a new tab — see `openHerondPointSidebar()` inside [`lib/download-link.ts`](lib/download-link.ts).
 
 ### Bump the installer version
 

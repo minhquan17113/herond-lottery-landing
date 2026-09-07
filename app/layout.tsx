@@ -32,9 +32,10 @@ export const metadata: Metadata = {
   },
   // "Add to Home Screen" on iOS: standalone display with the right label.
   icons: {
-    // app/icon.svg is a route file: Next serves it at /icon, NOT at
-    // /app/icon.svg — pointing here is what fixes the favicon on hosting.
-    icon: "/icon",
+    // app/icon.svg is a route file: this Next build serves it at /icon.svg
+    // (not /icon, not /app/icon.svg) — pointing here is what fixes the
+    // favicon on hosting.
+    icon: "/icon.svg",
     shortcut: "/favicon.ico",
     apple: "/apple-touch-icon.png",
   },
