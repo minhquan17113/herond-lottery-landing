@@ -1,14 +1,53 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 import { SmoothScroll } from "@/components/smooth-scroll";
 
 const GA_MEASUREMENT_ID = "G-Q3ES6VK5SF";
 
+/** Swap to the production origin when this ships under the real domain. */
+const SITE_URL = "https://herond-lottery-landing-571.netlify.app";
+
+const SITE_TITLE = "Herond Point · Lottery Ticket";
+const SITE_DESCRIPTION =
+  "Check in daily, earn tickets, and win a share of the $10,000 Season 1 lottery pool with Herond Point.";
+
 export const metadata: Metadata = {
-  title: "Herond Point · Lottery Ticket",
-  description:
-    "Check in daily, earn tickets, and win a share of the $10,000 Season 1 lottery pool with Herond Point.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  // Link previews (iMessage, Slack, X): without these the shared URL renders
+  // as a bare link with no title card.
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "Herond Point",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  // "Add to Home Screen" on iOS: standalone display with the right label.
+  // NOTE: no apple-touch-icon.png exists yet, so iOS falls back to a page
+  // screenshot for the icon — add public/apple-touch-icon.png (180×180) to
+  // finish this. TODO(dev): generate it from the Herond mark.
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Herond Point",
+  },
+};
+
+export const viewport: Viewport = {
+  // Matches the page base (#101010): tints the Safari chrome and the
+  // status bar when saved to the iOS Home Screen instead of flashing white.
+  themeColor: "#101010",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
