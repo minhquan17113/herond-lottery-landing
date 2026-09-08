@@ -6,39 +6,19 @@ import { CountUp } from "@/components/count-up";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { PointIcon } from "@/components/icons";
 import { GradientText } from "@/components/gradient-text";
-import { useOs } from "@/lib/platform";
+import { useOs } from "@/lib/os-context";
+import { weeklyPrizesForOs, grandPrizesForOs } from "@/lib/os";
 
 export function RewardsWinners() {
-  const isIos = useOs() === "iOS";
+  const os = useOs();
 
-  // iOS visitors get Apple-platforms-only copy: no Windows/Android store
-  // names ("Google Play" renders as a plain "Gift Card") and no crypto-rail
-  // detail ("ETH on Base" collapses to the dollar amount). Android and
-  // desktop visitors keep the full cross-platform prize list. The exact legal
-  // prize names live in the Official Rules for everyone.
-  const iosPrize = (p: string) =>
-    p
-      .replace(/\s*\(ETH on Base\)/g, "")
-      .replace(/Google Play Gift Card/g, "Gift Card")
-      .replace(/Google Play/g, "Gift Card");
-  const WEEKLY_PRIZES_RAW = [
-    "$20 (ETH on Base)",
-    "$10 (ETH on Base)",
-    "$5 (ETH on Base)",
-    "Google Play $10",
-    "Starbucks $5",
-  ];
-  const GRAND_PRIZES_RAW = [
-    "$1,500 (ETH on Base)",
-    "$400 (ETH on Base)",
-    "$200 (ETH on Base)",
-    "$10 (ETH on Base)",
-    "Google Play $10",
-    "$5 (ETH on Base)",
-    "Starbucks $5",
-  ];
-  const WEEKLY_PRIZES = isIos ? WEEKLY_PRIZES_RAW.map(iosPrize) : WEEKLY_PRIZES_RAW;
-  const GRAND_PRIZES = isIos ? GRAND_PRIZES_RAW.map(iosPrize) : GRAND_PRIZES_RAW;
+  // Prize copy is gated in data (lib/platform.ts): the canonical lists name
+  // the exact third-party prizes, while iOS visitors get the platform-neutral
+  // variants ("Google Play $10" -> "Gift Card $10", no crypto-rail detail),
+  // per App Store Review Guideline 2.3.10. The exact legal prize names live
+  // in the Official Rules for everyone.
+  const WEEKLY_PRIZES = weeklyPrizesForOs(os);
+  const GRAND_PRIZES = grandPrizesForOs(os);
 
   return (
     <section id="rewards" className="py-[clamp(72px,10vw,128px)]">

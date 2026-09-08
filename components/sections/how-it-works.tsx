@@ -5,13 +5,13 @@ import Image from "next/image";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { CtaLink } from "@/components/cta-link";
 import { FooterAurora } from "@/components/footer-aurora";
-import { useOs } from "@/lib/platform";
+import { useOs } from "@/lib/os-context";
 
 const STEPS = [
   {
     n: 1,
     title: "Install",
-    body: "Get Herond Browser on iOS, Android, or desktop. Under a minute.",
+    body: "Get Herond Browser on any device. Under a minute.",
     image: "/assets/how-it-works/step-1.webp",
   },
   {
@@ -32,19 +32,16 @@ export function HowItWorks() {
   const [active, setActive] = useState(0);
   const os = useOs();
 
-  // App Store review (Guideline 2.3.10) flags "Android" as a third-party
-  // platform reference for iOS users, so omit it on iOS. Android and desktop
-  // visitors keep the full cross-platform install copy.
-  const steps = STEPS.map((s) =>
-    s.n === 1
-      ? {
-          ...s,
-          body: os === "iOS"
-            ? "Get Herond Browser on your iPhone or Mac. Under a minute."
-            : "Get Herond Browser on iOS, Android, or desktop. Under a minute.",
-        }
-      : s
-  );
+  // Platform-name hygiene: each OS gets copy that only ever names its own
+  // side — iOS is Apple-only (Guideline 2.3.10), Android is Android-only,
+  // and desktop/web names no platform at all.
+  const installBody =
+    os === "iOS"
+      ? "Get Herond Browser on your iPhone or Mac. Under a minute."
+      : os === "Android"
+        ? "Get Herond Browser on your Android device. Under a minute."
+        : "Get Herond Browser on any device. Under a minute.";
+  const steps = STEPS.map((s) => (s.n === 1 ? { ...s, body: installBody } : s));
   const step = steps[active];
   const blockRefs = useRef<(HTMLDivElement | null)[]>([]);
 

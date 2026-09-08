@@ -7,7 +7,8 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { GradientText } from "@/components/gradient-text";
 import { LinePointIcon } from "@/components/icons";
 import { fetchWinners } from "@/lib/winners";
-import { useOs } from "@/lib/platform";
+import { useOs } from "@/lib/os-context";
+import { normalizeDrawTitleForIos } from "@/lib/os";
 import {
   WEEKS_META,
   FALLBACK_WEEKS,
@@ -52,18 +53,14 @@ export function Winners() {
   const [canScrollNext, setCanScrollNext] = useState(false);
   const isIos = useOs() === "iOS";
 
-  // iOS visitors get Apple-platforms-only copy: Android store names render
-  // neutrally ("Google Play Gift Card" -> "Gift Card") and crypto-rail detail
-  // (e.g. "(ETH on Base)") collapses to the dollar amount. Everywhere else
-  // the exact sheet label (and the legal names in the Official Rules) apply.
-  // Applied per draw title at render time.
+  // iOS visitors get Apple-platforms-only copy: third-party store names in
+  // live external draw data render neutrally ("Google Play Gift Card" ->
+  // "Gift Card") and crypto-rail detail collapses to the dollar amount.
+  // Everywhere else the exact sheet label (and the legal names in the
+  // Official Rules) apply. Applied per draw title at render time.
   const normalizeDrawTitle = (title: string) => {
     let t = title.replace(/\s*[—–]\s*/g, ": ");
-    if (isIos)
-      t = t
-        .replace(/Google Play Gift Card/g, "Gift Card")
-        .replace(/Google Play/g, "Gift Card")
-        .replace(/\s*\((ETH|USDT|USDC)[^)]*\)/gi, "");
+    if (isIos) t = normalizeDrawTitleForIos(t).replace(/\s*\((ETH|USDT|USDC)[^)]*\)/gi, "");
     return t;
   };
 

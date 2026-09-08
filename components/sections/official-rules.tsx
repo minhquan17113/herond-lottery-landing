@@ -48,6 +48,7 @@ const RULES: { title: string; paras: string[] }[] = [
       "Weekly Pool: up to $400 awarded across 30 winners each week.",
       "Grand Draw Pool: up to $8,000 awarded across 500+ winners at the end of Season 1.",
       "Prizes are awarded as crypto prizes (paid on the Base network) and gift-card prizes. Cryptocurrency values may fluctuate; the value of a prize at the time of award governs. Crypto prize delivery is available only where lawful and only outside the iOS app; iOS winners receive a cash-equivalent or gift-card prize of equal value.",
+      "Gift-card prizes are fulfilled with a gift card valid on the winner's platform, of equal value to the listed prize. Herond may substitute any prize with a prize of equal or greater value.",
       "The complete prize breakdown for each pool is shown in the Rewards section of this page.",
     ],
   },

@@ -77,11 +77,6 @@ export const FALLBACK_WEEKS: WeekEntry[] = [
           "wonderfullkx.herond",
         ],
       },
-      {
-        title: "Weekly Draw — Google Play Gift Card $10",
-        time: "29/06/2026, 12:57:24",
-        winners: ["wilonanatasha847.herond", "phuongtrang.herond", "icaaus.herond"],
-      },
     ],
   },
 ];
