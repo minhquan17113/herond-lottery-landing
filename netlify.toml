@@ -1,0 +1,8 @@
+# Netlify deploys this Next.js site with server-side rendering (the `/`
+# route renders per visitor OS from the request User-Agent).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
